@@ -9,6 +9,8 @@ import 'commands/feature_command.dart';
 import 'commands/flavor_command.dart';
 import 'commands/list_command.dart';
 import 'commands/make_command.dart';
+import 'commands/skills_command.dart';
+import 'commands/workflow_command.dart';
 import 'prompts/home_screen.dart';
 
 const String packageName = 'fkit';
@@ -34,6 +36,8 @@ class FkitCommandRunner extends CommandRunner<int> {
     addCommand(FeatureCommand(logger: _logger));
     addCommand(FlavorCommand(logger: _logger));
     addCommand(MakeCommand(logger: _logger));
+    addCommand(SkillsCommand(logger: _logger));
+    addCommand(WorkflowCommand(logger: _logger));
     addCommand(ListCommand(logger: _logger));
   }
 

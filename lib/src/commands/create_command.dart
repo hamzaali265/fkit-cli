@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import '../generator/project_generator.dart';
 import '../models/project_config.dart';
 import '../prompts/interactive_wizard.dart';
+import '../skills/skill_installer.dart';
 
 /// Command that creates and scaffolds a new Flutter project.
 class CreateCommand extends Command<int> {
@@ -172,6 +173,26 @@ class CreateCommand extends Command<int> {
         defaultsTo: false,
       )
       ..addFlag(
+        'skills',
+        help:
+            'Install architecture-aware Flutter AI skills and guide files in the new project.',
+        defaultsTo: true,
+      )
+      ..addOption(
+        'skills-target',
+        help: 'AI skill target layout for the new project.',
+        allowed: [
+          'agents',
+          'claude',
+          'cursor',
+          'copilot',
+          'gemini',
+          'windsurf',
+          'all',
+        ],
+        defaultsTo: 'agents',
+      )
+      ..addFlag(
         'hero',
         help: 'Show the FKIT CLI hero banner before the wizard.',
         defaultsTo: true,
@@ -321,7 +342,14 @@ class CreateCommand extends Command<int> {
       );
     }
 
-    final success = await _generator.generate(config);
+    final installSkills = args['skills'] as bool;
+    final skillsTarget = SkillTarget.fromKey(args['skills-target'] as String);
+
+    final success = await _generator.generate(
+      config,
+      installSkills: installSkills,
+      skillsTarget: skillsTarget,
+    );
     return success ? ExitCode.success.code : ExitCode.software.code;
   }
 }

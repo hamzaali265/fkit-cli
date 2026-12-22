@@ -4,6 +4,9 @@ import 'package:path/path.dart' as p;
 
 import '../models/project_config.dart';
 import '../prompts/cli_ui.dart';
+import '../skills/skill_catalog.dart';
+import '../skills/skill_installer.dart';
+import '../workflows/workflow_runner.dart';
 import 'platform_permission_configurator.dart';
 import 'template_engine.dart';
 
@@ -14,20 +17,30 @@ class ProjectGenerator {
     Logger? logger,
     TemplateEngine? templateEngine,
     PlatformPermissionConfigurator? platformPermissionConfigurator,
+    SkillInstaller? skillInstaller,
+    WorkflowRunner? workflowRunner,
   }) : _logger = logger ?? Logger(),
        _ui = CliUi(logger ?? Logger()),
        _templateEngine = templateEngine ?? const TemplateEngine(),
        _platformPermissionConfigurator =
            platformPermissionConfigurator ??
-           const PlatformPermissionConfigurator();
+           const PlatformPermissionConfigurator(),
+       _skillInstaller = skillInstaller ?? const SkillInstaller(),
+       _workflowRunner = workflowRunner ?? const WorkflowRunner();
 
   final Logger _logger;
   final CliUi _ui;
   final TemplateEngine _templateEngine;
   final PlatformPermissionConfigurator _platformPermissionConfigurator;
+  final SkillInstaller _skillInstaller;
+  final WorkflowRunner _workflowRunner;
 
   /// Executes the full generation pipeline.
-  Future<bool> generate(ProjectConfig config) async {
+  Future<bool> generate(
+    ProjectConfig config, {
+    bool installSkills = true,
+    SkillTarget skillsTarget = SkillTarget.agents,
+  }) async {
     final targetDir = Directory(config.targetDirectory);
 
     // 1. Validation
@@ -106,6 +119,16 @@ class ProjectGenerator {
       }
     }
 
+    // 4b. Install architecture-aware AI skills and project guide
+    if (installSkills) {
+      _skillInstaller.install(
+        projectDir: targetDir,
+        target: skillsTarget,
+        skills: SkillCatalog.all(),
+        config: config,
+      );
+    }
+
     templateProgress.complete(
       'Scaffolded architecture and boilerplate (${files.length} files)',
     );
@@ -161,9 +184,36 @@ class ProjectGenerator {
           l10nProgress.fail('Skipped flutter gen-l10n');
         }
       }
+
+      // 8. Sync official Dart & Flutter skills (best-effort; never blocks project creation)
+      if (installSkills) {
+        final officialSkills = WorkflowCatalog.findByName('skills-sync');
+        if (officialSkills != null) {
+          final skillsProgress = _logger.progress(
+            'Syncing official Dart & Flutter skills...',
+          );
+          try {
+            final syncResult = await _workflowRunner.run(
+              workflow: officialSkills,
+              projectDir: targetDir,
+            );
+            if (syncResult.succeeded) {
+              skillsProgress.complete('Official Dart & Flutter skills synced');
+            } else {
+              skillsProgress.fail(
+                'Skipped some official skills (run "fkit skills official" later)',
+              );
+            }
+          } catch (_) {
+            skillsProgress.fail(
+              'Skipped official skills sync (run "fkit skills official" later)',
+            );
+          }
+        }
+      }
     }
 
-    // 8. Success card
+    // 9. Success card
     _ui.printSuccessCard(config, relativePath: p.relative(targetDir.path));
 
     return true;

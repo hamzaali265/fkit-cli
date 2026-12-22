@@ -63,7 +63,18 @@ class HomeScreen {
     HomeAction(
       id: 'make',
       title: 'Make component',
-      description: 'Generate screen, controller, model, or service',
+      description:
+          'Generate screen, controller, model, service, widget, or test',
+    ),
+    HomeAction(
+      id: 'workflow',
+      title: 'Run workflow',
+      description: 'Run check, fix, gen, test, clean, or release',
+    ),
+    HomeAction(
+      id: 'skills',
+      title: 'Flutter skills',
+      description: 'Install AI agent skills and workflow guides',
     ),
     HomeAction(
       id: 'flavor',
@@ -107,6 +118,10 @@ class HomeScreen {
           return _runCommand(['feature']);
         case 'make':
           return _runCommand(['make']);
+        case 'workflow':
+          return _runCommand(['workflow', 'list']);
+        case 'skills':
+          return _runCommand(['skills', 'list']);
         case 'flavor':
           return _runCommand(['flavor']);
         case 'assets':

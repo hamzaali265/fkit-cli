@@ -425,6 +425,148 @@ class ${pascal}Service {
   }
 }
 
+/// Subcommand for `fkit make widget <name>`.
+class MakeWidgetSubcommand extends Command<int> {
+  MakeWidgetSubcommand({Logger? logger}) : _logger = logger ?? Logger() {
+    argParser.addOption(
+      'path',
+      abbr: 'p',
+      help: 'Path to the Flutter project root.',
+      defaultsTo: '.',
+    );
+  }
+
+  final Logger _logger;
+
+  @override
+  String get name => 'widget';
+
+  @override
+  String get description => 'Generates a reusable Flutter widget.';
+
+  @override
+  Future<int> run() async {
+    final projectPath = argResults?['path'] as String? ?? '.';
+    final projectDir = Directory(projectPath);
+
+    if (!FlutterProjectValidator.requireFlutterProject(
+      projectDir,
+      _logger,
+      commandName: 'make widget',
+    )) {
+      return ExitCode.usage.code;
+    }
+
+    final name = argResults?.rest.isNotEmpty == true
+        ? argResults!.rest.first
+        : _logger.prompt('Widget name (e.g. primary_button, empty_state):');
+
+    if (name.trim().isEmpty) {
+      _logger.err('Widget name cannot be empty.');
+      return ExitCode.usage.code;
+    }
+
+    final config = _loadConfig(projectDir);
+    final snake = name.trim().toSnakeCase();
+    final pascal = name.trim().toPascalCase();
+
+    final relativePath =
+        (config.architecture == ArchitecturePattern.mvvm ||
+            config.architecture == ArchitecturePattern.simpleMvc)
+        ? 'lib/widgets/$snake.dart'
+        : 'lib/shared/widgets/$snake.dart';
+
+    final code =
+        '''
+import 'package:flutter/material.dart';
+
+/// Reusable $pascal widget.
+class $pascal extends StatelessWidget {
+  const $pascal({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
+}
+''';
+
+    final targetFile = File(p.join(projectDir.path, relativePath));
+    targetFile.parent.createSync(recursive: true);
+    targetFile.writeAsStringSync(code);
+
+    _logger.success('✓ Created widget: $relativePath');
+    return ExitCode.success.code;
+  }
+}
+
+/// Subcommand for `fkit make test <name>`.
+class MakeTestSubcommand extends Command<int> {
+  MakeTestSubcommand({Logger? logger}) : _logger = logger ?? Logger() {
+    argParser.addOption(
+      'path',
+      abbr: 'p',
+      help: 'Path to the Flutter project root.',
+      defaultsTo: '.',
+    );
+  }
+
+  final Logger _logger;
+
+  @override
+  String get name => 'test';
+
+  @override
+  String get description => 'Generates a starter Flutter test file.';
+
+  @override
+  Future<int> run() async {
+    final projectPath = argResults?['path'] as String? ?? '.';
+    final projectDir = Directory(projectPath);
+
+    if (!FlutterProjectValidator.requireFlutterProject(
+      projectDir,
+      _logger,
+      commandName: 'make test',
+    )) {
+      return ExitCode.usage.code;
+    }
+
+    final name = argResults?.rest.isNotEmpty == true
+        ? argResults!.rest.first
+        : _logger.prompt('Test name (e.g. auth_cubit, login_screen):');
+
+    if (name.trim().isEmpty) {
+      _logger.err('Test name cannot be empty.');
+      return ExitCode.usage.code;
+    }
+
+    final snake = name.trim().toSnakeCase();
+    final pascal = name.trim().toPascalCase();
+    final relativePath = 'test/${snake}_test.dart';
+
+    final code =
+        '''
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('$pascal', () {
+    test('works as expected', () {
+      expect(true, isTrue);
+    });
+  });
+}
+''';
+
+    final targetFile = File(p.join(projectDir.path, relativePath));
+    targetFile.parent.createSync(recursive: true);
+    targetFile.writeAsStringSync(code);
+
+    _logger.success('✓ Created test: $relativePath');
+    return ExitCode.success.code;
+  }
+}
+
 /// Parent `fkit make` command with subcommands.
 class MakeCommand extends Command<int> {
   MakeCommand({Logger? logger}) : _logger = logger ?? Logger() {
@@ -432,6 +574,8 @@ class MakeCommand extends Command<int> {
     addSubcommand(MakeControllerSubcommand(logger: _logger));
     addSubcommand(MakeModelSubcommand(logger: _logger));
     addSubcommand(MakeServiceSubcommand(logger: _logger));
+    addSubcommand(MakeWidgetSubcommand(logger: _logger));
+    addSubcommand(MakeTestSubcommand(logger: _logger));
   }
 
   final Logger _logger;
@@ -441,7 +585,7 @@ class MakeCommand extends Command<int> {
 
   @override
   String get description =>
-      'Generates individual components (screen, controller, model, service).';
+      'Generates individual components (screen, controller, model, service, widget, test).';
 }
 
 ProjectConfig _loadConfig(Directory projectDir) {

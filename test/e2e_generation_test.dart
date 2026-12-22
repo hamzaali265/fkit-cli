@@ -47,15 +47,49 @@ void main() {
           },
         );
 
-        final generator = ProjectGenerator();
+        final syncedCommands = <String>[];
+        final generator = ProjectGenerator(
+          workflowRunner: WorkflowRunner(
+            processExecutor:
+                (exe, args, {workingDirectory, runInShell = true}) async {
+                  syncedCommands.add('$exe ${args.join(' ')}');
+                  return ProcessResult(0, 0, '', '');
+                },
+          ),
+        );
         final success = await generator.generate(config);
 
         expect(success, isTrue);
+        expect(
+          syncedCommands.any((c) => c.contains('dart-lang/skills')),
+          isTrue,
+        );
+        expect(
+          syncedCommands.any((c) => c.contains('flutter/agent-plugins')),
+          isTrue,
+        );
+        expect(
+          syncedCommands.any((c) => c.contains('dart run skills@ get --all')),
+          isTrue,
+        );
 
         // Verify key files exist
         expect(File(p.join(projectDir, 'pubspec.yaml')).existsSync(), isTrue);
         expect(
           File(p.join(projectDir, 'lib', 'main.dart')).existsSync(),
+          isTrue,
+        );
+        expect(File(p.join(projectDir, 'AGENTS.md')).existsSync(), isTrue);
+        expect(
+          File(
+            p.join(
+              projectDir,
+              '.agents',
+              'skills',
+              'flutter-architecture',
+              'SKILL.md',
+            ),
+          ).existsSync(),
           isTrue,
         );
         expect(
@@ -109,10 +143,31 @@ void main() {
           features: {ProjectFeature.strictLinting, ProjectFeature.localization},
         );
 
-        final generator = ProjectGenerator();
+        final syncedCommands = <String>[];
+        final generator = ProjectGenerator(
+          workflowRunner: WorkflowRunner(
+            processExecutor:
+                (exe, args, {workingDirectory, runInShell = true}) async {
+                  syncedCommands.add('$exe ${args.join(' ')}');
+                  return ProcessResult(0, 0, '', '');
+                },
+          ),
+        );
         final success = await generator.generate(config);
 
         expect(success, isTrue);
+        expect(
+          syncedCommands.any((c) => c.contains('dart-lang/skills')),
+          isTrue,
+        );
+        expect(
+          syncedCommands.any((c) => c.contains('flutter/agent-plugins')),
+          isTrue,
+        );
+        expect(
+          syncedCommands.any((c) => c.contains('dart run skills@ get --all')),
+          isTrue,
+        );
 
         final analyzeResult = await Process.run(
           'flutter',
@@ -149,10 +204,31 @@ void main() {
           features: {ProjectFeature.strictLinting},
         );
 
-        final generator = ProjectGenerator();
+        final syncedCommands = <String>[];
+        final generator = ProjectGenerator(
+          workflowRunner: WorkflowRunner(
+            processExecutor:
+                (exe, args, {workingDirectory, runInShell = true}) async {
+                  syncedCommands.add('$exe ${args.join(' ')}');
+                  return ProcessResult(0, 0, '', '');
+                },
+          ),
+        );
         final success = await generator.generate(config);
 
         expect(success, isTrue);
+        expect(
+          syncedCommands.any((c) => c.contains('dart-lang/skills')),
+          isTrue,
+        );
+        expect(
+          syncedCommands.any((c) => c.contains('flutter/agent-plugins')),
+          isTrue,
+        );
+        expect(
+          syncedCommands.any((c) => c.contains('dart run skills@ get --all')),
+          isTrue,
+        );
 
         final analyzeResult = await Process.run(
           'flutter',

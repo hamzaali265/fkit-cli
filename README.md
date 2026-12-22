@@ -34,17 +34,19 @@ Run `fkit` with no arguments to launch the interactive dashboard:
 ```text
 $ fkit
 
-  ✦ Welcome to FKIT CLI (v1.2.0)
+  ✦ Welcome to FKIT CLI (v1.3.0)
   ─────────────────────────────────────────────────────────────
-  ? What would you like to do?
-  ❯ Create New Project   — Scaffold a production-ready Flutter app
-    Make Component       — Generate screen, controller, model, or service
-    Add Feature Slice    — Add clean architecture feature module
-    Manage Assets        — Generate type-safe asset code or clean unused
-    Configure Flavors    — Automate Android, iOS & VS Code flavors
-    Doctor               — Diagnose Flutter, CocoaPods, and project health
-    List Catalog         — Browse supported architectures, state & packages
-    Exit
+  ? What do you want to do?
+  ❯ Create project       — Scaffold a new Flutter app
+    Add feature module   — Scaffold a feature matching your architecture
+    Make component       — Generate screen, controller, model, service, widget, or test
+    Run workflow         — Run check, fix, gen, test, clean, release, or skills-sync
+    Flutter skills       — Install AI agent skills and workflow guides
+    Setup flavors        — Automate Android, iOS, and VS Code run schemes
+    Manage assets        — Generate AppAssets or clean unused asset files
+    Run doctor           — Check Flutter SDK, tools, and project health
+    List options         — Browse stacks and packages
+    Quit                 — Exit FKIT CLI
   ─────────────────────────────────────────────────────────────
 ```
 
@@ -56,12 +58,14 @@ $ fkit
 - 🏛️ **5 Battle-Tested Architectures** — Feature-First Clean Architecture, Modular, Layer-First Clean Architecture, MVVM, or lightweight MVC.
 - ⚡ **5 State Management Options** — Flutter BLoC, Riverpod, Provider, GetX, or Vanilla Flutter.
 - 🛡️ **Zero-Config Native Permissions** — Automatically patches Android `AndroidManifest.xml`, iOS `Info.plist`, iOS `Podfile`, and macOS `Entitlements`.
-- ⚡ **Rapid Component Generators (`fkit make`)** — Generate screens, controllers, models, and services that automatically conform to your project's architectural pattern.
+- ⚡ **Rapid Component Generators (`fkit make`)** — Generate screens, controllers, models, services, reusable widgets, and starter tests conforming to your project architecture.
+- 🔁 **Day-to-Day Workflows (`fkit workflow`)** — Run repeatable `check`, `fix`, `gen`, `test`, `clean`, `release`, and `skills-sync` pipelines with `--dry-run` and `--json`.
+- 🤖 **Universal AI Skills (`fkit skills`)** — Auto-install architecture-aware skills and sync official Dart & Flutter skills (`dart-lang/skills`, `flutter/agent-plugins`, `dart run skills@`) for any AI agent.
 - 🧩 **Clean Feature Slices (`fkit feature`)** — Scaffold complete domain slices (`data/`, `domain/`, `presentation/`) in one command.
 - 🏷️ **Automated Flavor System (`fkit flavor`)** — Configure Android productFlavors, iOS Xcode build schemes, and VS Code `.vscode/launch.json` debug configurations.
 - 🎨 **Type-Safe Asset Automation (`fkit assets`)** — Generate compile-safe `AppAssets` constants from your asset directories, and detect unreferenced/dead assets.
-- 🩺 **Environment & Project Diagnostics (`fkit doctor`)** — Validate Flutter SDK, Dart SDK, CocoaPods, Android toolchain, and inspect project health.
-- 🤖 **100% CI/CD & Headless Automation** — Full non-interactive flag support (`--no-interactive`) for automated pipeline generation.
+- 🩺 **Environment & Project Diagnostics (`fkit doctor`)** — Validate Flutter SDK, Dart SDK, CocoaPods, `.fkit.json`, tests, and installed AI skills with optional `--json`.
+- 🚀 **100% CI/CD & Agent Automation** — Full non-interactive (`--no-interactive`) and ANSI-free `--json` support for scripts and AI coding agents.
 
 ---
 
@@ -78,8 +82,10 @@ $ fkit
   - [`fkit feature` (Clean Feature Slices)](#4-fkit-feature-clean-feature-slices)
   - [`fkit flavor` (Multi-Flavor Automation)](#5-fkit-flavor-multi-flavor-automation)
   - [`fkit assets` (Asset Code Gen & Cleanup)](#6-fkit-assets-asset-code-gen--cleanup)
-  - [`fkit doctor` (Environment Diagnostics)](#7-fkit-doctor-environment-diagnostics)
-  - [`fkit list` (Architecture & Package Catalog)](#8-fkit-list-catalog)
+  - [`fkit workflow` (Day-to-Day Workflows)](#7-fkit-workflow-day-to-day-workflows)
+  - [`fkit skills` (AI Agent Skills & Official Sync)](#8-fkit-skills-ai-agent-skills--official-sync)
+  - [`fkit doctor` (Environment Diagnostics)](#9-fkit-doctor-environment-diagnostics)
+  - [`fkit list` (Architecture & Package Catalog)](#10-fkit-list-catalog)
 - [Architectures Breakdown](#-architectures-breakdown)
 - [Tech Stack & Features Matrix](#-tech-stack--features-matrix)
 - [Automated Native Permissions](#-automated-native-permissions)
@@ -151,6 +157,13 @@ dart pub global activate --source path .
 | `fkit make controller <name>` | Generate a BLoC, Cubit, GetxController, or ChangeNotifier. |
 | `fkit make model <name>` | Generate a data model with `fromJson`, `toJson`, and `copyWith`. |
 | `fkit make service <name>` | Generate an API/data service with error handling & singleton. |
+| `fkit make widget <name>` | Generate a reusable widget in `lib/shared/widgets/` (or `lib/widgets/`). |
+| `fkit make test <name>` | Generate a starter Flutter test file in `test/<name>_test.dart`. |
+| `fkit workflow list` | List built-in day-to-day Flutter workflows (supports `--json`). |
+| `fkit workflow run <name>` | Run `check`, `fix`, `gen`, `test`, `clean`, `release`, or `skills-sync`. |
+| `fkit skills list` | List built-in Flutter AI skills and targets (supports `--json`). |
+| `fkit skills init` | Install skills for `agents`, `claude`, `cursor`, `copilot`, `gemini`, `windsurf`, or `all`. |
+| `fkit skills official` | Sync official `dart-lang/skills`, `flutter/agent-plugins`, and `dart run skills@`. |
 | `fkit feature add <name>` | Scaffold a complete Clean Architecture feature slice (`data/`, `domain/`, `presentation/`). |
 | `fkit flavor add <name>` | Configure multi-flavor support across Android, iOS, and VS Code. |
 | `fkit flavor list` | Display all configured project flavors. |
@@ -258,6 +271,8 @@ fkit create <project_name> [options]
 | `--[no-]file-picker` | | `boolean` | `false` | Include `file_picker` + native entitlements. |
 | `--[no-]secure-storage` | | `boolean` | `false` | Include `flutter_secure_storage` vault. |
 | `--[no-]geolocator` | | `boolean` | `false` | Include `geolocator` + native location permissions. |
+| `--[no-]skills` | | `boolean` | `true` | Install fkit skills and sync official Dart/Flutter skills (online only). |
+| `--skills-target` | | `agents` \| `claude` \| `cursor` \| `copilot` \| `gemini` \| `windsurf` \| `all` | `agents` | AI agent target layout for installed skills. |
 | `--[no-]url-launcher` | | `boolean` | `false` | Include `url_launcher` + platform queries. |
 | `--[no-]webview` | | `boolean` | `false` | Include `webview_flutter` component. |
 | `--[no-]uuid` | | `boolean` | `false` | Include `uuid` package. |
@@ -293,6 +308,18 @@ fkit make model <model_name>
 fkit make service <service_name>
 ```
 *Generates service layer class with pre-wired error handling, logging, and singleton access.*
+
+#### Make Widget
+```bash
+fkit make widget <widget_name>
+```
+*Generates a reusable widget in `lib/shared/widgets/` (or `lib/widgets/` for MVVM/MVC).*
+
+#### Make Test
+```bash
+fkit make test <test_name>
+```
+*Generates a starter Flutter test file in `test/<name>_test.dart`.*
 
 ---
 
@@ -369,7 +396,80 @@ Scans all `.dart` files in your project, checks for referenced asset strings, an
 
 ---
 
-### 7. `fkit doctor` (Environment Diagnostics)
+### 7. `fkit workflow` (Day-to-Day Workflows)
+Run repeatable multi-step Flutter workflows directly from your terminal, CI pipeline, or AI coding agent.
+
+| Workflow | What It Runs | Useful Flags |
+| :--- | :--- | :--- |
+| `check` | `dart format --output=none --set-exit-if-changed .` → `flutter analyze` → `flutter test` | `--coverage`, `--dry-run`, `--json` |
+| `fix` | `dart fix --apply` → `dart format .` | `--dry-run`, `--json` |
+| `gen` | `dart run build_runner build --delete-conflicting-outputs` → `flutter gen-l10n` (when configured) | `--dry-run`, `--json` |
+| `test` | `flutter test` | `--coverage`, `--dry-run`, `--json` |
+| `clean` | `flutter clean` → `flutter pub get` → `pod install` (macOS optional) | `--pods`, `--dry-run`, `--json` |
+| `release` | `flutter analyze` → `flutter test` → `flutter build <target>` | `--target`, `--flavor`, `--dry-run`, `--json` |
+| `skills-sync` | `dart-lang/skills` → `flutter/agent-plugins` → `dart run skills@ get --all` | `--dry-run`, `--json` |
+
+```bash
+fkit workflow list
+fkit workflow run check --dry-run
+fkit workflow run release --target appbundle --flavor prod
+```
+
+---
+
+### 8. `fkit skills` (AI Agent Skills & Official Sync)
+Install architecture-aware `SKILL.md` guides tailored to your project's `.fkit.json`, and sync Dart & Flutter's **official** agent skills so any AI coding assistant follows your exact conventions.
+
+> Every new project created with `fkit create` installs fkit skills and syncs official Dart/Flutter skills automatically (pass `--no-skills` to skip or `--skills-target <target>` to customize).
+
+#### Supported Agent Targets
+
+| Target | Aliases | Output Location |
+| :--- | :--- | :--- |
+| `agents` *(default)* | `agent`, `codex`, `opencode` | `.agents/skills/*/SKILL.md` + `AGENTS.md` |
+| `claude` | `claude-code` | `.claude/skills/*/SKILL.md` + `CLAUDE.md` |
+| `cursor` | — | `.cursor/rules/*.mdc` |
+| `copilot` | `github`, `github-copilot` | `.github/instructions/*.instructions.md` + `.github/copilot-instructions.md` |
+| `gemini` | `gemini-cli`, `antigravity` | `.gemini/skills/*/SKILL.md` + `GEMINI.md` |
+| `windsurf` | — | `.windsurf/rules/*.md` |
+| `all` | — | Installs into every target above |
+
+#### Included Skills
+
+| Skill | Purpose |
+| :--- | :--- |
+| `flutter-architecture` | Project structure, layer boundaries, and naming rules from `.fkit.json` |
+| `flutter-feature-workflow` | End-to-end feature scaffolding, state wiring, and verification |
+| `flutter-testing-workflow` | Unit, repository, state controller, and widget testing checklist |
+| `flutter-ui-performance` | Rebuild hygiene, lazy lists, layout resilience, and asset usage |
+| `flutter-debugging-workflow` | Systematic diagnosis for layout, async/state, and native build issues |
+| `flutter-release-workflow` | Pre-release checks, codegen, asset cleanup, and flavored builds |
+
+#### Usage & Official Sync
+
+```bash
+fkit skills list                               # Browse built-in skills & targets
+fkit skills init --target all                  # Install for every AI coding agent
+fkit skills add flutter-testing-workflow       # Install a single skill
+fkit skills official                           # Sync dart-lang/skills, flutter/agent-plugins & dart run skills@ get --all
+fkit skills official --dry-run                 # Preview official install commands
+```
+
+#### Machine-Readable JSON Mode (for AI Agents & Scripts)
+
+Add `--json` for deterministic, ANSI-free output without spinners:
+
+```bash
+fkit skills list --json
+fkit skills init --target all --json
+fkit workflow list --json
+fkit workflow run check --dry-run --json
+fkit doctor --json
+```
+
+---
+
+### 9. `fkit doctor` (Environment Diagnostics)
 Checks your machine's development environment and validates the health of your local Flutter project:
 
 ```bash
@@ -391,7 +491,7 @@ fkit doctor
 
 ---
 
-### 8. `fkit list` (Catalog)
+### 10. `fkit list` (Catalog)
 Displays a terminal catalog of all supported architectures, state managers, routing engines, network clients, storage backends, and utility packages:
 
 ```bash
