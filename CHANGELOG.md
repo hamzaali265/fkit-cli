@@ -5,6 +5,26 @@ All notable changes to **FKIT CLI** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-22
+
+### 🌟 Added
+- **Day-to-Day Workflows (`fkit workflow`)**:
+  - Built-in repeatable workflows: `check`, `fix`, `gen`, `test`, `clean`, `release`, and `skills-sync`.
+  - Supports `--dry-run`, `--coverage`, `--pods`, `--target`, `--flavor`, and machine-readable `--json` output.
+  - Injectable `ProcessExecutor` for deterministic testing and automatic skipping of non-applicable conditional steps.
+- **Universal AI Agent Skills (`fkit skills`)**:
+  - Curated `.fkit.json`-aware skills: `flutter-architecture`, `flutter-feature-workflow`, `flutter-testing-workflow`, `flutter-ui-performance`, `flutter-debugging-workflow`, and `flutter-release-workflow`.
+  - Multi-target support: `agents` (`.agents/skills/` + `AGENTS.md`), `claude` (`.claude/skills/` + `CLAUDE.md`), `cursor` (`.cursor/rules/`), `copilot` (`.github/instructions/` + `copilot-instructions.md`), `gemini` (`.gemini/skills/` + `GEMINI.md`), `windsurf` (`.windsurf/rules/`), and `all`.
+  - **Official Dart & Flutter Skills Sync**: `fkit skills official` and `fkit workflow run skills-sync` install `dart-lang/skills`, `flutter/agent-plugins`, and `dart run skills@ get --all`.
+  - **Automatic on `fkit create`**: New projects automatically install fkit skills and run best-effort official Dart/Flutter skill sync (configurable via `--[no-]skills` and `--skills-target`).
+- **Expanded `fkit make`**: Added `fkit make widget <name>` and `fkit make test <name>`.
+- **Upgraded `fkit doctor`**: Added `.fkit.json` validation, stack summary, `analysis_options.yaml`, `lib/main.dart`, `test/` file count, installed AI skill target detection, and `--json` mode.
+
+### 📖 Documentation & Polish
+- Refreshed `assets/banner.png` hero banner and updated `README.md` tables, cheatsheet, and interactive console preview.
+
+---
+
 ## [1.3.0] - 2026-09-21
 
 ### 🌟 Added

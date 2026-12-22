@@ -34,7 +34,7 @@ Run `fkit` with no arguments to launch the interactive dashboard:
 ```text
 $ fkit
 
-  ✦ Welcome to FKIT CLI (v1.3.0)
+  ✦ Welcome to FKIT CLI (v1.4.0)
   ─────────────────────────────────────────────────────────────
   ? What do you want to do?
   ❯ Create project       — Scaffold a new Flutter app
